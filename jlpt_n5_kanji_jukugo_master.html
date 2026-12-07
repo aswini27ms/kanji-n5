@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JLPT N5 Kanji & Jukugo Master — 105 Kanji Interactive Quiz</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans JP & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            jp: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            washi: '#FAF8F5',
+            indigoJp: {
+              900: '#1E293B',
+              800: '#1E3A5F',
+              700: '#2B4C7E',
+              600: '#3B6598',
+              50: '#F0F4F8',
+            },
+            sumi: {
+              950: '#121110',
+              900: '#191816',
+              850: '#211F1D',
+              800: '#292624',
+              700: '#383430',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Warm Washi Light Theme (Original Aesthetic) */
+    body {
+      background-color: #FAF8F5;
+      background-image: radial-gradient(#e5e0d8 0.8px, transparent 0.8px);
+      background-size: 20px 20px;
+      color: #1E293B;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Warm Sumi Charcoal Dark Theme */
+    html.dark body {
+      background-color: #121110;
+      background-image: radial-gradient(rgba(255, 248, 240, 0.055) 0.8px, transparent 0.8px);
+      background-size: 20px 20px;
+      color: #F5F2EB;
+    }
+
+    .jp-text {
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    /* Custom Underline for Target Kanji / Word */
+    .target-underline {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 6px;
+      text-decoration-color: #E11D48;
+      background: linear-gradient(180deg, rgba(255,228,230,0) 55%, rgba(255,228,230,0.85) 55%);
+      padding: 0 4px;
+      border-radius: 4px;
+      font-weight: 800;
+      color: #9F1239;
+    }
+
+    html.dark .target-underline {
+      text-decoration-color: #FB7185;
+      background: linear-gradient(180deg, rgba(251,113,133,0) 55%, rgba(251,113,133,0.22) 55%);
+      color: #FDA4AF;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(-8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .card-shadow {
+      box-shadow: 0 6px 24px -4px rgba(30, 58, 95, 0.08), 0 2px 6px -1px rgba(30, 58, 95, 0.04);
+    }
+    html.dark .card-shadow {
+      box-shadow: 0 10px 30px -4px rgba(0, 0, 0, 0.55), 0 2px 8px -1px rgba(0, 0, 0, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-rose-200 selection:text-rose-900 dark:selection:bg-rose-500/30 dark:selection:text-rose-200">
+
+  <!-- Floating Feedback Toast -->
+  <div id="feedback-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none hidden w-[92%] max-w-md">
+    <div id="feedback-toast-inner" class="px-5 py-3.5 rounded-2xl shadow-2xl border-2 flex items-center justify-center gap-2.5 text-sm sm:text-base font-extrabold backdrop-blur-md text-center">
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-sumi-900/90 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors">
+    <div class="max-w-4xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigoJp-800 dark:bg-rose-600 text-white flex items-center justify-center font-jp font-black text-lg sm:text-xl shadow-sm group-hover:bg-rose-600 dark:group-hover:bg-rose-500 transition-colors shrink-0">
+          漢
+        </div>
+        <div class="truncate">
+          <span class="font-extrabold text-slate-900 dark:text-stone-100 text-sm sm:text-base tracking-tight block leading-tight truncate">JLPT N5 Kanji Master</span>
+          <span class="text-[11px] text-slate-500 dark:text-stone-400 font-medium hidden sm:block">105 Kanji &bull; 210 Practice Questions</span>
+        </div>
+      </button>
+
+      <!-- Right Controls: Live Stats + Theme Toggle -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Quiz Stats (Visible in Quiz View) -->
+        <div id="quiz-header-stats" class="hidden items-center gap-1.5 sm:gap-2.5">
+          <div class="flex items-center gap-1.5 bg-stone-100 dark:bg-sumi-800 px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700">
+            <span class="text-[11px] font-semibold text-slate-500 dark:text-stone-400 hidden md:inline">Q:</span>
+            <span id="header-solved-count" class="text-xs sm:text-sm font-extrabold text-indigoJp-800 dark:text-amber-300">1 / 105</span>
+          </div>
+          <div class="flex items-center gap-1 bg-amber-50 dark:bg-amber-500/15 px-2.5 py-1.5 rounded-xl border border-amber-200 dark:border-amber-500/30">
+            <i class="fa-solid fa-star text-amber-500 text-xs"></i>
+            <span id="header-score-count" class="text-xs sm:text-sm font-extrabold text-amber-700 dark:text-amber-300">0</span>
+          </div>
+          <button onclick="openResultsModal()" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-indigoJp-800 hover:bg-indigoJp-700 dark:bg-stone-700 dark:hover:bg-stone-600 text-white text-xs font-bold shadow-sm transition active:scale-95">
+            Score
+          </button>
+        </div>
+
+        <!-- Home Header Badge (Visible on Home View) -->
+        <div id="home-header-badge" class="hidden sm:flex items-center">
+          <span class="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold jp-text">
+            合格をめざそう！
+          </span>
+        </div>
+
+        <!-- Light / Dark Theme Toggle Button -->
+        <button
+          id="theme-toggle-btn"
+          onclick="toggleColorTheme()"
+          aria-label="Toggle Light or Dark Theme"
+          class="px-2.5 sm:px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-sumi-800 dark:hover:bg-sumi-700 border border-stone-200 dark:border-stone-700 text-slate-700 dark:text-amber-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95"
+        >
+          <i id="theme-icon" class="fa-solid fa-moon text-indigoJp-700 dark:text-amber-300"></i>
+          <span id="theme-label" class="hidden sm:inline">Dark</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Progress Bar -->
+    <div id="quiz-progress-track" class="hidden w-full h-1.5 bg-stone-200 dark:bg-stone-800">
+      <div id="quiz-progress-fill" class="h-full bg-gradient-to-r from-indigoJp-700 via-rose-500 to-emerald-500 dark:from-amber-400 dark:via-rose-500 dark:to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- ==================== VIEW 1: HOME / MODE SELECTION ==================== -->
+    <section id="home-view" class="space-y-6 sm:space-y-8 animate-pop">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigoJp-900 via-indigoJp-800 to-slate-900 dark:from-sumi-850 dark:via-sumi-900 dark:to-stone-950 border border-transparent dark:border-stone-800 text-white p-6 sm:p-9 shadow-xl">
+        <div class="absolute -right-6 -bottom-8 text-[130px] sm:text-[160px] font-jp font-black text-white/5 select-none pointer-events-none leading-none">
+          日本語
+        </div>
+        <div class="relative z-10 max-w-2xl space-y-3.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-amber-300">
+            <i class="fa-solid fa-torii-gate"></i> Complete JLPT / NAT N5 Handout Edition
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white">
+            Master All <span class="text-rose-400">105 N5 Kanji</span> with Interactive Sentence Drills
+          </h1>
+          <p class="text-slate-300 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
+            Choose your learning pattern below. Practice one sentence at a time with instant Japanese celebrations, full word breakdowns, and seamless Light &amp; Dark themes.
+          </p>
+
+          <!-- Quick Stats Pills -->
+          <div class="pt-1 flex flex-wrap gap-2.5">
+            <div class="px-3.5 py-2 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
+              <span class="text-base sm:text-lg font-black text-white">105</span>
+              <span class="text-xs text-slate-300 font-medium">Core Kanji</span>
+            </div>
+            <div class="px-3.5 py-2 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
+              <span class="text-base sm:text-lg font-black text-rose-300">11</span>
+              <span class="text-xs text-slate-300 font-medium">Themes</span>
+            </div>
+            <div class="px-3.5 py-2 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
+              <span class="text-base sm:text-lg font-black text-emerald-300">210</span>
+              <span class="text-xs text-slate-300 font-medium">Questions</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Shuffle Controls Bar -->
+      <div class="bg-white dark:bg-sumi-850 rounded-2xl p-4 sm:p-5 border border-stone-200 dark:border-stone-800 card-shadow flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div class="flex-1">
+          <label for="theme-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-stone-400 mb-1.5">
+            <i class="fa-solid fa-layer-group text-indigoJp-700 dark:text-amber-400 mr-1"></i> Select Theme Scope
+          </label>
+          <select id="theme-select" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-sumi-900 border border-stone-300 dark:border-stone-700 text-slate-800 dark:text-stone-100 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigoJp-700 dark:focus:ring-amber-400">
+            <option value="all">All 11 Themes (All 105 Kanji — Full Exam Mode)</option>
+            <option value="01">01. Nature &amp; Sky (9 Kanji: 山 川 雨 花 天 空 気 日 月)</option>
+            <option value="02">02. Elements (5 Kanji: 火 水 木 金 土)</option>
+            <option value="03">03. Numbers (13 Kanji: 一 二 三 四 五 六 七 八 九 十 百 千 万)</option>
+            <option value="04">04. Units &amp; Time (7 Kanji: 円 年 半 分 時 週 午)</option>
+            <option value="05">05. People &amp; Body (12 Kanji: 人 子 女 男 父 母 友 目 口 耳 手 足)</option>
+            <option value="06">06. Direction &amp; Position (12 Kanji: 上 下 中 前 後 外 左 右 東 西 南 北)</option>
+            <option value="07">07. Places (7 Kanji: 学 校 国 社 店 駅 道)</option>
+            <option value="08">08. Animals &amp; Transport (3 Kanji: 牛 魚 車)</option>
+            <option value="09">09. Adjectives (11 Kanji: 大 小 高 安 新 古 長 多 少 早 白)</option>
+            <option value="10">10. Verbs (16 Kanji: 行 来 食 見 入 出 立 書 言 飲 話 読 聞 買 休 会)</option>
+            <option value="11">11. Key Combos (10 Kanji: 先 生 本 毎 何 名 語 間 今 電)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-5">
+          <label class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 cursor-pointer select-none bg-stone-50 dark:bg-sumi-900 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-sumi-800 transition">
+            <input type="checkbox" id="shuffle-toggle" class="w-4 h-4 accent-rose-600 rounded cursor-pointer" />
+            <span class="text-sm font-bold text-slate-700 dark:text-stone-200"><i class="fa-solid fa-shuffle text-rose-500 mr-1"></i> Shuffle Order</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Two Pattern Selection Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+        <!-- Pattern 1 Card -->
+        <div class="group bg-white dark:bg-sumi-850 rounded-3xl p-5 sm:p-7 border-2 border-stone-200 dark:border-stone-800 hover:border-indigoJp-700 dark:hover:border-amber-400/70 card-shadow transition-all flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-indigoJp-50 dark:bg-amber-500/15 text-indigoJp-800 dark:text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+                Pattern 01
+              </span>
+              <span class="text-xs font-bold text-slate-400 dark:text-stone-500">105 Questions</span>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-stone-100">
+              Kanji <i class="fa-solid fa-arrow-right text-indigoJp-600 dark:text-amber-400 mx-1 text-base"></i> Reading (Hiragana)
+            </h2>
+
+            <p class="text-slate-600 dark:text-stone-300 text-sm leading-relaxed">
+              Read the Japanese sentence with an <span class="font-bold text-rose-600 dark:text-rose-400 underline decoration-2">underlined Kanji word</span> and choose the correct Hiragana reading from 4 options.
+            </p>
+
+            <!-- Mini Preview Box -->
+            <div class="p-4 rounded-2xl bg-stone-50 dark:bg-sumi-900 border border-stone-200/80 dark:border-stone-800 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-stone-500">Example Preview</div>
+              <p class="jp-text text-lg font-medium text-slate-800 dark:text-stone-100">
+                高い<span class="target-underline">山</span>にのぼります。
+              </p>
+              <div class="grid grid-cols-2 gap-1.5 pt-1 text-xs jp-text font-semibold text-slate-600 dark:text-stone-300">
+                <span class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-sumi-850 border border-stone-200 dark:border-stone-700">A) かわ</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300">B) やま ✓</span>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="startQuiz(1)" class="mt-6 w-full py-3.5 px-6 rounded-2xl bg-indigoJp-800 hover:bg-indigoJp-700 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-stone-950 font-extrabold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 active:scale-[0.98]">
+            <span>Start Pattern 1</span>
+            <i class="fa-solid fa-play text-xs"></i>
+          </button>
+        </div>
+
+        <!-- Pattern 2 Card -->
+        <div class="group bg-white dark:bg-sumi-850 rounded-3xl p-5 sm:p-7 border-2 border-stone-200 dark:border-stone-800 hover:border-rose-600 dark:hover:border-rose-500/80 card-shadow transition-all flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-extrabold uppercase tracking-wider">
+                Pattern 02
+              </span>
+              <span class="text-xs font-bold text-slate-400 dark:text-stone-500">105 Questions</span>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-stone-100">
+              Word (Hiragana) <i class="fa-solid fa-arrow-right text-rose-600 dark:text-rose-400 mx-1 text-base"></i> Kanji
+            </h2>
+
+            <p class="text-slate-600 dark:text-stone-300 text-sm leading-relaxed">
+              Read the sentence with an <span class="font-bold text-rose-600 dark:text-rose-400 underline decoration-2">underlined Hiragana word</span> and pick the matching Kanji character(s) from 4 options.
+            </p>
+
+            <!-- Mini Preview Box -->
+            <div class="p-4 rounded-2xl bg-stone-50 dark:bg-sumi-900 border border-stone-200/80 dark:border-stone-800 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-stone-500">Example Preview</div>
+              <p class="jp-text text-lg font-medium text-slate-800 dark:text-stone-100">
+                らいねんふじ<span class="target-underline">さん</span>にのぼります。
+              </p>
+              <div class="grid grid-cols-2 gap-1.5 pt-1 text-xs jp-text font-semibold text-slate-600 dark:text-stone-300">
+                <span class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-sumi-850 border border-stone-200 dark:border-stone-700">A) 川</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300">B) 山 ✓</span>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="startQuiz(2)" class="mt-6 w-full py-3.5 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 active:scale-[0.98]">
+            <span>Start Pattern 2</span>
+            <i class="fa-solid fa-play text-xs"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE SINGLE-CARD QUIZ WORKSPACE ==================== -->
+    <section id="quiz-view" class="hidden space-y-4 sm:space-y-5">
+      <!-- Top Control Toolbar -->
+      <div class="bg-white dark:bg-sumi-850 rounded-2xl p-3.5 sm:p-4 border border-stone-200 dark:border-stone-800 card-shadow flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="goHome()" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-sumi-800 dark:hover:bg-sumi-700 text-slate-700 dark:text-stone-200 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shrink-0">
+            <i class="fa-solid fa-arrow-left"></i> Modes
+          </button>
+          <div class="truncate">
+            <h2 id="active-pattern-title" class="text-xs sm:text-base font-extrabold text-slate-900 dark:text-stone-100 truncate">Pattern 1: Kanji → Reading</h2>
+            <p id="active-theme-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-stone-400 font-medium truncate">All 11 Themes</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="switchPattern()" class="px-3 py-2 rounded-xl bg-indigoJp-50 hover:bg-indigoJp-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-indigoJp-800 dark:text-amber-300 text-xs font-bold border border-indigoJp-200 dark:border-amber-500/30 transition active:scale-95">
+            <i class="fa-solid fa-repeat mr-1"></i> Switch Pattern
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Single Question Card Container -->
+      <div id="single-question-card" class="bg-white dark:bg-sumi-850 rounded-3xl p-5 sm:p-8 border-2 border-stone-200 dark:border-stone-800 card-shadow space-y-5 animate-pop">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== COMPLETION / SCORE MODAL ==================== -->
+  <div id="results-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-sumi-850 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-stone-200 dark:border-stone-700 space-y-6 animate-pop max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+            Session Summary
+          </span>
+          <h3 id="modal-rank-title" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-stone-100 mt-2 jp-text">
+            漢字マスター！ (Kanji Master)
+          </h3>
+        </div>
+        <button onclick="closeResultsModal()" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-sumi-800 dark:hover:bg-sumi-700 flex items-center justify-center text-slate-600 dark:text-stone-300 shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Score Cards Grid -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3 text-center">
+        <div class="p-3 sm:p-3.5 rounded-2xl bg-indigoJp-50 dark:bg-stone-800/90 border border-indigoJp-100 dark:border-stone-700">
+          <div class="text-[11px] sm:text-xs font-bold text-indigoJp-600 dark:text-stone-400">Solved</div>
+          <div id="modal-solved" class="text-lg sm:text-2xl font-black text-indigoJp-900 dark:text-stone-100 mt-0.5">0/105</div>
+        </div>
+        <div class="p-3 sm:p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-100 dark:border-emerald-500/30">
+          <div class="text-[11px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400">1st-Try Hits</div>
+          <div id="modal-first-try" class="text-lg sm:text-2xl font-black text-emerald-800 dark:text-emerald-300 mt-0.5">0</div>
+        </div>
+        <div class="p-3 sm:p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-100 dark:border-rose-500/30">
+          <div class="text-[11px] sm:text-xs font-bold text-rose-600 dark:text-rose-400">Accuracy</div>
+          <div id="modal-accuracy" class="text-lg sm:text-2xl font-black text-rose-700 dark:text-rose-300 mt-0.5">0%</div>
+        </div>
+      </div>
+
+      <p id="modal-feedback-text" class="text-sm text-slate-600 dark:text-stone-300 bg-stone-50 dark:bg-sumi-900 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 leading-relaxed">
+        Keep practicing! Every Kanji you master brings you closer to passing JLPT N5.
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="space-y-2.5">
+        <button onclick="closeResultsModal()" class="w-full py-3 rounded-2xl bg-indigoJp-800 hover:bg-indigoJp-700 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-stone-950 font-extrabold text-sm transition">
+          Continue Practicing Current Set
+        </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="resetCurrentQuiz()" class="py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 dark:bg-sumi-800 dark:hover:bg-sumi-700 text-slate-800 dark:text-stone-200 font-bold text-sm transition">
+            <i class="fa-solid fa-rotate-right mr-1"></i> Reset Set
+          </button>
+          <button onclick="closeResultsModal(); switchPattern();" class="py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition">
+            Other Pattern <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="py-5 text-center text-xs text-slate-400 dark:text-stone-500 border-t border-stone-200/70 dark:border-stone-800/80 bg-white/50 dark:bg-sumi-900/50">
+    JLPT / NAT N5 Kanji &amp; Jukugo Interactive Study Tool &bull; All 105 Kanji Covered
+  </footer>
+
+  <!-- ==================== COMPLETE 210-QUESTION DATASET & LOGIC ==================== -->
+  <script>
+    const THEMES = {
+      "01": "01. Nature & Sky (9 Kanji)",
+      "02": "02. Elements (5 Kanji)",
+      "03": "03. Numbers (13 Kanji)",
+      "04": "04. Units & Time (7 Kanji)",
+      "05": "05. People & Body (12 Kanji)",
+      "06": "06. Direction & Position (12 Kanji)",
+      "07": "07. Places (7 Kanji)",
+      "08": "08. Animals & Transport (3 Kanji)",
+      "09": "09. Adjectives (11 Kanji)",
+      "10": "10. Verbs (16 Kanji)",
+      "11": "11. Key Combos (10 Kanji)"
+    };
+
+    const P1_RAW = [
+      // 01 Nature & Sky (1-9)
+      [1,"01","山","高い","山","にのぼります。",["かわ","やま","うみ","そら"],1,"I will climb a tall mountain.","山 (やま) = Mountain",["かわ (川) = river","やま (山) = mountain","うみ (海) = sea/ocean","そら (空) = sky"]],
+      [2,"01","川","","川","でおよぎます。",["やま","かわ","いけ","あめ"],1,"I swim in the river.","川 (かわ) = River",["やま (山) = mountain","かわ (川) = river","いけ (池) = pond","あめ (雨) = rain"]],
+      [3,"01","雨","きのうは","雨","でした。",["ゆき","くも","あめ","かぜ"],2,"Yesterday it was rainy.","雨 (あめ) = Rain",["ゆき (雪) = snow","くも (雲) = cloud","あめ (雨) = rain","かぜ (風) = wind"]],
+      [4,"01","花","きれいな","花","がさきました。",["くさ","き","はな","は"],2,"Beautiful flowers bloomed.","花 (はな) = Flower",["くさ (草) = grass","き (木) = tree","はな (花) = flower","は (葉) = leaf"]],
+      [5,"01","天","きょうはいい","天気","ですね。",["でんき","てんき","げんき","くうき"],1,"The weather is nice today, isn't it?","天気 (てんき) = Weather (天 = heaven/sky)",["でんき (電気) = electricity/light","てんき (天気) = weather","げんき (元気) = healthy/energetic","くうき (空気) = air"]],
+      [6,"01","空","","空","があおいです。",["そら","くも","あめ","ほし"],0,"The sky is blue.","空 (そら) = Sky / empty",["そら (空) = sky","くも (雲) = cloud","あめ (雨) = rain","ほし (星) = star"]],
+      [7,"01","気","へやの","空気","がきれいです。",["てんき","でんき","くうき","げんき"],2,"The air in the room is clean.","空気 (くうき) = Air (気 = spirit/air)",["てんき (天気) = weather","でんき (電気) = electricity","くうき (空気) = air","げんき (元気) = energetic"]],
+      [8,"01","日","","日曜日","にえいがを見ます。",["げつようび","にちようび","かようび","どようび"],1,"I watch a movie on Sunday.","日曜日 (にちようび) = Sunday (日 = sun/day)",["げつようび (月曜日) = Monday","にちようび (日曜日) = Sunday","かようび (火曜日) = Tuesday","どようび (土曜日) = Saturday"]],
+      [9,"01","月","","来月","日本へ行きます。",["せんげつ","こんげつ","らいげつ","まいつき"],2,"I will go to Japan next month.","来月 (らいげつ) = Next month (月 = moon/month)",["せんげつ (先月) = last month","こんげつ (今月) = this month","らいげつ (来月) = next month","まいつき (毎月) = every month"]],
+
+      // 02 Elements (10-14)
+      [10,"02","火","","火曜日","にテストがあります。",["すいようび","かようび","もくようび","きんようび"],1,"There is a test on Tuesday.","火曜日 (かようび) = Tuesday (火 = fire)",["すいようび (水曜日) = Wednesday","かようび (火曜日) = Tuesday","もくようび (木曜日) = Thursday","きんようび (金曜日) = Friday"]],
+      [11,"02","水","","水曜日","はやすみです。",["すいようび","かようび","どようび","にちようび"],0,"Wednesday is a day off.","水曜日 (すいようび) = Wednesday (水 = water)",["すいようび (水曜日) = Wednesday","かようび (火曜日) = Tuesday","どようび (土曜日) = Saturday","にちようび (日曜日) = Sunday"]],
+      [12,"02","木","","木曜日","にとしょかんへ行きます。",["きんようび","どようび","もくようび","すいようび"],2,"I go to the library on Thursday.","木曜日 (もくようび) = Thursday (木 = tree/wood)",["きんようび (金曜日) = Friday","どようび (土曜日) = Saturday","もくようび (木曜日) = Thursday","すいようび (水曜日) = Wednesday"]],
+      [13,"02","金","","お金","がありません。",["おかね","おちゃ","おみず","おさら"],0,"I don't have any money.","お金 (おかね) = Money (金 = gold/money)",["おかね (お金) = money","お茶 (おちゃ) = green tea","お水 (おみず) = water","お皿 (おさら) = plate"]],
+      [14,"02","土","","土曜日","にともだちとあいます。",["にちようび","どようび","かようび","もくようび"],1,"I will meet my friend on Saturday.","土曜日 (どようび) = Saturday (土 = earth/soil)",["にちようび (日曜日) = Sunday","どようび (土曜日) = Saturday","かようび (火曜日) = Tuesday","もくようび (木曜日) = Thursday"]],
+
+      // 03 Numbers (15-27)
+      [15,"03","一","りんごを","一つ","ください。",["ふたつ","みっつ","ひとつ","よっつ"],2,"Please give me one apple.","一つ (ひとつ) = One (thing)",["ふたつ (二つ) = 2 things","みっつ (三つ) = 3 things","ひとつ (一つ) = 1 thing","よっつ (四つ) = 4 things"]],
+      [16,"03","二","","二人","でレストランへ行きました。",["ひとり","ふたり","さんにん","よにん"],1,"Two people went to the restaurant.","二人 (ふたり) = Two people (special reading)",["ひとり (一人) = 1 person","ふたり (二人) = 2 people","さんにん (三人) = 3 people","よにん (四人) = 4 people"]],
+      [17,"03","三","みかんを","三つ","かいました。",["ふたつ","みっつ","むっつ","やっつ"],1,"I bought three mandarin oranges.","三つ (みっつ) = Three (things)",["ふたつ (二つ) = 2 things","みっつ (三つ) = 3 things","むっつ (六つ) = 6 things","やっつ (八つ) = 8 things"]],
+      [18,"03","四","","四月","にさくらがさきます。",["よんがつ","しがつ","しちがつ","くがつ"],1,"Cherry blossoms bloom in April.","四月 (しがつ) = April (always しがつ, not よんがつ)",["よんがつ = incorrect reading","しがつ (四月) = April","しちがつ (七月) = July","くがつ (九月) = September"]],
+      [19,"03","五","","五月","五日はこどもの日です。",["ごがつ","ろくがつ","しちがつ","はちがつ"],0,"May 5th is Children's Day.","五月 (ごがつ) = May (五 = five)",["ごがつ (五月) = May","ろくがつ (六月) = June","しちがつ (七月) = July","はちがつ (八月) = August"]],
+      [20,"03","六","","六月","はあめがおおいです。",["ごがつ","ろくがつ","なながつ","はちがつ"],1,"There is a lot of rain in June.","六月 (ろくがつ) = June (六 = six)",["ごがつ (五月) = May","ろくがつ (六月) = June","なながつ = incorrect reading","はちがつ (八月) = August"]],
+      [21,"03","七","","七月","にうみへ行きます。",["なながつ","しちがつ","くがつ","じゅうがつ"],1,"I will go to the beach in July.","七月 (しちがつ) = July (always しちがつ, not なながつ)",["なながつ = incorrect reading","しちがつ (七月) = July","くがつ (九月) = September","じゅうがつ (十月) = October"]],
+      [22,"03","八","","八百","円のペンをかいました。",["はちひゃく","はっぴゃく","はぴゃく","はちびゃく"],1,"I bought an 800-yen pen.","八百 (はっぴゃく) = 800 (sound change with small っ)",["はちひゃく = uncontracted form","はっぴゃく (八百) = 800","はぴゃく = missing small っ","はちびゃく = incorrect voicing"]],
+      [23,"03","九","","九月","にだいがくがはじまります。",["きゅうがつ","くがつ","しがつ","しちがつ"],1,"University starts in September.","九月 (くがつ) = September (always くがつ, not きゅうがつ)",["きゅうがつ = incorrect reading","くがつ (九月) = September","しがつ (四月) = April","しちがつ (七月) = July"]],
+      [24,"03","十","","十分","まちました。",["じゅうふん","じゅっぷん","じっぷん","じゅふん"],1,"I waited for 10 minutes.","十分 (じゅっぷん) = 10 minutes (also じゅうぶん = enough)",["じゅうふん = uncontracted","じゅっぷん (十分) = 10 minutes","じっぷん = alternate kana","じゅふん = missing small っ"]],
+      [25,"03","百","この本は","百円","です。",["ひゃくえん","びゃくえん","ぴゃくえん","せんえん"],0,"This book is 100 yen.","百円 (ひゃくえん) = 100 yen (百 = hundred)",["ひゃくえん (百円) = 100 yen","びゃくえん = used in 300 (さんびゃく)","ぴゃくえん = used in 600/800","せんえん (千円) = 1,000 yen"]],
+      [26,"03","千","","千円","のかばんをかいました。",["ぜんえん","せんえん","まんえん","ひゃくえん"],1,"I bought a 1,000-yen bag.","千円 (せんえん) = 1,000 yen (千 = thousand)",["ぜんえん = used in 3,000 (さんぜん)","せんえん (千円) = 1,000 yen","まんえん (万円) = 10,000 yen","ひゃくえん (百円) = 100 yen"]],
+      [27,"03","万","このとけいは","一万円","です。",["いちせんえん","いちまんえん","じゅうまんえん","ひゃくまんえん"],1,"This watch is 10,000 yen.","一万円 (いちまんえん) = 10,000 yen (万 = ten thousand)",["いちせんえん = incorrect","いちまんえん (一万円) = 10,000 yen","じゅうまんえん (十万円) = 100,000 yen","ひゃくまんえん (百万円) = 1,000,000 yen"]],
+
+      // 04 Units & Time (28-34)
+      [28,"04","円","このりんごは三百","円","です。",["せん","えん","まん","ねん"],1,"This apple is 300 yen.","円 (えん) = Yen / circle",["せん (千) = thousand","えん (円) = yen","まん (万) = ten thousand","ねん (年) = year"]],
+      [29,"04","年","","来年","日本へいきます。",["きょねん","ことし","らいねん","まいとし"],2,"I will go to Japan next year.","来年 (らいねん) = Next year (年 = year)",["きょねん (去年) = last year","ことし (今年) = this year","らいねん (来年) = next year","まいとし (毎年) = every year"]],
+      [30,"04","半","いま三時","半","です。",["ぶん","はん","ばん","ほん"],1,"It is 3:30 now.","半 (はん) = Half (三時半 = 3:30)",["ぶん (分) = part/minute","はん (半) = half","ばん (晩) = evening","ほん (本) = book"]],
+      [31,"04","分","","五分","やすみましょう。",["ごぶん","ごふん","ごぷん","いつふん"],1,"Let's rest for 5 minutes.","五分 (ごふん) = 5 minutes (分 = minute/part)",["ごぶん = 5 parts","ごふん (五分) = 5 minutes","ごぷん = incorrect","いつふん = incorrect"]],
+      [32,"04","時","いま","何時","ですか。",["なんじ","なんにち","なんぷん","なんねん"],0,"What time is it now?","何時 (なんじ) = What time (時 = time/hour)",["なんじ (何時) = what time","なんにち (何日) = what day","なんぷん (何分) = how many minutes","なんねん (何年) = what year"]],
+      [33,"04","週","","毎週","テニスをします。",["まいにち","まいつき","まいしゅう","まいとし"],2,"I play tennis every week.","毎週 (まいしゅう) = Every week (週 = week)",["まいにち (毎日) = every day","まいつき (毎月) = every month","まいしゅう (毎週) = every week","まいとし (毎年) = every year"]],
+      [34,"04","午","","午前","九時にかいしゃへいきます。",["ごご","ごぜん","しょうご","ぜんご"],1,"I go to the company at 9:00 AM.","午前 (ごぜん) = AM / morning (午 = noon)",["ごご (午後) = PM / afternoon","ごぜん (午前) = AM / morning","しょうご (正午) = noon","ぜんご (前後) = before and after"]],
+
+      // 05 People & Body (35-46)
+      [35,"05","人","あの","人","はだれですか。",["こ","ひと","おとこ","おんな"],1,"Who is that person?","人 (ひと) = Person",["こ (子) = child","ひと (人) = person","おとこ (男) = man","おんな (女) = woman"]],
+      [36,"05","子","","子ども","がこうえんであそんでいます。",["おとな","ともだち","こども","かぞく"],2,"Children are playing in the park.","子ども (こども) = Child / children",["おとな (大人) = adult","ともだち (友だち) = friend","こども (子ども) = child","かぞく (家族) = family"]],
+      [37,"05","女","あそこに","女の子","がいます。",["おとこのこ","おんなのこ","おんなのひと","おとこのひと"],1,"There is a girl over there.","女の子 (おんなのこ) = Girl (女 = woman/female)",["おとこのこ (男の子) = boy","おんなのこ (女の子) = girl","おんなのひと (女の人) = woman","おとこのひと (男の人) = man"]],
+      [38,"05","男","","男の子","がサッカーをしています。",["おとこのこ","おんなのこ","おとこのひと","おんなのひと"],0,"A boy is playing soccer.","男の子 (おとこのこ) = Boy (男 = man/male)",["おとこのこ (男の子) = boy","おんなのこ (女の子) = girl","おとこのひと (男の人) = man","おんなのひと (女の人) = woman"]],
+      [39,"05","父","わたしの","父","はかいしゃいんです。",["はは","あに","ちち","おとうと"],2,"My father is a company employee.","父 (ちち) = (My) father",["はは (母) = my mother","あに (兄) = my older brother","ちち (父) = my father","おとうと (弟) = my younger brother"]],
+      [40,"05","母","","母","はりょうりがじょうずです。",["ちち","あね","いもうと","はは"],3,"My mother is good at cooking.","母 (はは) = (My) mother",["ちち (父) = my father","あね (姉) = my older sister","いもうと (妹) = my younger sister","はは (母) = my mother"]],
+      [41,"05","友","","友だち","とえいがをみます。",["かぞく","せんせい","ともだち","がくせい"],2,"I watch a movie with my friend.","友だち (ともだち) = Friend",["かぞく (家族) = family","せんせい (先生) = teacher","ともだち (友だち) = friend","がくせい (学生) = student"]],
+      [42,"05","目","","目","がおおきいですね。",["みみ","くち","め","て"],2,"Your eyes are big, aren't they?","目 (め) = Eye",["みみ (耳) = ear","くち (口) = mouth","め (目) = eye","て (手) = hand"]],
+      [43,"05","口","えきの","入口","でまっています。",["でぐち","いりぐち","きたぐち","みなみぐち"],1,"I am waiting at the station entrance.","入口 (いりぐち) = Entrance (口 = mouth/opening)",["でぐち (出口) = exit","いりぐち (入口) = entrance","きたぐち (北口) = north exit","みなみぐち (南口) = south exit"]],
+      [44,"05","耳","ぞうは","耳","がおおきいです。",["め","くち","みみ","あし"],2,"Elephants have big ears.","耳 (みみ) = Ear",["め (目) = eye","くち (口) = mouth","みみ (耳) = ear","あし (足) = foot/leg"]],
+      [45,"05","手","","手","をあらってください。",["あし","て","め","みみ"],1,"Please wash your hands.","手 (て) = Hand",["あし (足) = foot/leg","て (手) = hand","め (目) = eye","みみ (耳) = ear"]],
+      [46,"05","足","","足","がいたいです。",["て","め","くち","あし"],3,"My leg/foot hurts.","足 (あし) = Foot / leg",["て (手) = hand","め (目) = eye","くち (口) = mouth","あし (足) = foot/leg"]],
+
+      // 06 Direction & Position (47-58)
+      [47,"06","上","つくえの","上","に本があります。",["した","なか","うえ","そと"],2,"There is a book on top of the desk.","上 (うえ) = Up / above / on",["した (下) = under/below","なか (中) = inside","うえ (上) = on/above","そと (外) = outside"]],
+      [48,"06","下","いすの","下","にねこがいます。",["うえ","した","まえ","うしろ"],1,"There is a cat under the chair.","下 (した) = Down / below / under",["うえ (上) = above/on","した (下) = under/below","まえ (前) = in front","うしろ (後ろ) = behind"]],
+      [49,"06","中","かばんの","中","にさいふがあります。",["そと","なか","よこ","うしろ"],1,"There is a wallet inside the bag.","中 (なか) = Inside / middle",["そと (外) = outside","なか (中) = inside","よこ (横) = beside","うしろ (後ろ) = behind"]],
+      [50,"06","前","えきの","前","で会いましょう。",["うしろ","なか","まえ","そと"],2,"Let's meet in front of the station.","前 (まえ) = Front / before",["うしろ (後ろ) = behind","なか (中) = inside","まえ (前) = in front","そと (外) = outside"]],
+      [51,"06","後","ぎんこうはゆうびんきょくの","後ろ","です。",["まえ","うしろ","みぎ","ひだり"],1,"The bank is behind the post office.","後ろ (うしろ) = Behind / back",["まえ (前) = in front","うしろ (後ろ) = behind","みぎ (右) = right","ひだり (左) = left"]],
+      [52,"06","外","","外","はさむいですよ。",["なか","そと","うえ","した"],1,"It's cold outside!","外 (そと) = Outside",["なか (中) = inside","そと (外) = outside","うえ (上) = up/above","した (下) = down/below"]],
+      [53,"06","左","そのかどを","左","へまがってください。",["みぎ","ひだり","まっすぐ","うしろ"],1,"Please turn left at that corner.","左 (ひだり) = Left",["みぎ (右) = right","ひだり (左) = left","まっすぐ = straight","うしろ (後ろ) = behind"]],
+      [54,"06","右","","右","のてをあげてください。",["ひだり","みぎ","うえ","した"],1,"Please raise your right hand.","右 (みぎ) = Right",["ひだり (左) = left","みぎ (右) = right","うえ (上) = up","した (下) = down"]],
+      [55,"06","東","","東口","からでましょう。",["にしぐち","みなみぐち","きたぐち","ひがしぐち"],3,"Let's go out from the East Exit.","東口 (ひがしぐち) = East exit (東 = east)",["にしぐち (西口) = west exit","みなみぐち (南口) = south exit","きたぐち (北口) = north exit","ひがしぐち (東口) = east exit"]],
+      [56,"06","西","","西口","にバスていがあります。",["ひがしぐち","にしぐち","きたぐち","みなみぐち"],1,"There is a bus stop at the West Exit.","西口 (にしぐち) = West exit (西 = west)",["ひがしぐち (東口) = east exit","にしぐち (西口) = west exit","きたぐち (北口) = north exit","みなみぐち (南口) = south exit"]],
+      [57,"06","南","","南口","はあちらです。",["きたぐち","ひがしぐち","みなみぐち","にしぐち"],2,"The South Exit is over there.","南口 (みなみぐち) = South exit (南 = south)",["きたぐち (北口) = north exit","ひがしぐち (東口) = east exit","みなみぐち (南口) = south exit","にしぐち (西口) = west exit"]],
+      [58,"06","北","","北口","でともだちとあいます。",["きたぐち","みなみぐち","ひがしぐち","にしぐち"],0,"I will meet my friend at the North Exit.","北口 (きたぐち) = North exit (北 = north)",["きたぐち (北口) = north exit","みなみぐち (南口) = south exit","ひがしぐち (東口) = east exit","にしぐち (西口) = west exit"]],
+
+      // 07 Places (59-65)
+      [59,"07","学","わたしは","学生","です。",["せんせい","がくせい","かいしゃいん","いしゃ"],1,"I am a student.","学生 (がくせい) = Student (学 = study/learning)",["せんせい (先生) = teacher","がくせい (学生) = student","かいしゃいん (会社員) = company employee","いしゃ (医者) = doctor"]],
+      [60,"07","校","","学校","は八時にはじまります。",["かいしゃ","だいがく","がっこう","ぎんこう"],2,"School starts at 8 o'clock.","学校 (がっこう) = School (校 = school)",["かいしゃ (会社) = company","だいがく (大学) = university","がっこう (学校) = school","ぎんこう (銀行) = bank"]],
+      [61,"07","国","","外国","へいきたいです。",["ちゅうごく","がいこく","にほん","くに"],1,"I want to go to a foreign country.","外国 (がいこく) = Foreign country (国 = country)",["ちゅうごく (中国) = China","がいこく (外国) = foreign country","にほん (日本) = Japan","くに (国) = country"]],
+      [62,"07","社","まいにち","会社","へいきます。",["がっこう","かいしゃ","びょういん","としょかん"],1,"I go to the company every day.","会社 (かいしゃ) = Company (社 = company/shrine)",["がっこう (学校) = school","かいしゃ (会社) = company","びょういん (病院) = hospital","としょかん (図書館) = library"]],
+      [63,"07","店","あの","店","のパンはおいしいです。",["えき","みせ","みち","いえ"],1,"The bread at that shop is delicious.","店 (みせ) = Shop / store",["えき (駅) = station","みせ (店) = shop","みち (道) = road","いえ (家) = house"]],
+      [64,"07","駅","","駅","まであるいて五分です。",["みせ","まち","えき","うち"],2,"It is a 5-minute walk to the station.","駅 (えき) = Train station",["みせ (店) = shop","まち (町) = town","えき (駅) = station","うち (家) = home"]],
+      [65,"07","道","この","道","をまっすぐいってください。",["みせ","えき","みち","まち"],2,"Please go straight along this road.","道 (みち) = Road / street / way",["みせ (店) = shop","えき (駅) = station","みち (道) = road/way","まち (町) = town"]],
+
+      // 08 Animals & Transport (66-68)
+      [66,"08","牛","","牛肉","をたべません。",["ぶたにく","とりにく","ぎゅうにく","さかな"],2,"I don't eat beef.","牛肉 (ぎゅうにく) = Beef (牛 = cow/cattle)",["ぶたにく (豚肉) = pork","とりにく (鶏肉) = chicken meat","ぎゅうにく (牛肉) = beef","さかな (魚) = fish"]],
+      [67,"08","魚","","魚","をつりました。",["とり","いぬ","ねこ","さかな"],3,"I caught a fish.","魚 (さかな) = Fish",["とり (鳥) = bird","いぬ (犬) = dog","ねこ (猫) = cat","さかな (魚) = fish"]],
+      [68,"08","車","","電車","でかいしゃへいきます。",["くるま","じてんしゃ","でんしゃ","バス"],2,"I go to the company by train.","電車 (でんしゃ) = Train (車 = car/vehicle)",["くるま (車) = car","じてんしゃ (自転車) = bicycle","でんしゃ (電車) = train","バス = bus"]],
+
+      // 09 Adjectives (69-79)
+      [69,"09","大","","大きい","いぬがいます。",["ちいさい","おおきい","ながい","みじかい"],1,"There is a big dog.","大きい (おおきい) = Big / large",["ちいさい (小さい) = small","おおきい (大きい) = big","ながい (長い) = long","みじかい (短い) = short"]],
+      [70,"09","小","","小さい","とけいをかいました。",["おおきい","ちいさい","あたらしい","ふるい"],1,"I bought a small watch.","小さい (ちいさい) = Small / little",["おおきい (大きい) = big","ちいさい (小さい) = small","あたらしい (新しい) = new","ふるい (古い) = old"]],
+      [71,"09","高","このホテルは","高い","です。",["やすい","ひくい","たかい","おおきい"],2,"This hotel is expensive.","高い (たかい) = Expensive / tall / high",["やすい (安い) = cheap","ひくい (低い) = low","たかい (高い) = expensive/tall","おおきい (大きい) = big"]],
+      [72,"09","安","スーパーで","安い","りんごをかいました。",["たかい","やすい","おいしい","まずい"],1,"I bought cheap apples at the supermarket.","安い (やすい) = Cheap / inexpensive",["たかい (高い) = expensive","やすい (安い) = cheap","おいしい = delicious","まずい = bad-tasting"]],
+      [73,"09","新","","新しい","くるまがほしいです。",["ふるい","あたらしい","はやい","おそい"],1,"I want a new car.","新しい (あたらしい) = New",["ふるい (古い) = old","あたらしい (新しい) = new","はやい (早い/速い) = early/fast","おそい (遅い) = late/slow"]],
+      [74,"09","古","これは","古い","しゃしんです。",["あたらしい","ふるい","ながい","しろい"],1,"This is an old photograph.","古い (ふるい) = Old (for things, not people)",["あたらしい (新しい) = new","ふるい (古い) = old","ながい (長い) = long","しろい (白い) = white"]],
+      [75,"09","長","あのひとはかみが","長い","です。",["みじかい","ながい","たかい","おおい"],1,"That person has long hair.","長い (ながい) = Long",["みじかい (短い) = short","ながい (長い) = long","たかい (高い) = tall/expensive","おおい (多い) = many"]],
+      [76,"09","多","このまちはひとが","多い","です。",["すくない","おおい","おおきい","ちいさい"],1,"This town has many people.","多い (おおい) = Many / a lot",["すくない (少ない) = few","おおい (多い) = many","おおきい (大きい) = big","ちいさい (小さい) = small"]],
+      [77,"09","少","","少し","やすみましょう。",["おおい","たくさん","すこし","ちょっと"],2,"Let's rest a little.","少し (すこし) = A little / a few",["おおい (多い) = many","たくさん = a lot","すこし (少し) = a little","ちょっと = a bit"]],
+      [78,"09","早","あしたは","早い","ですね。",["おそい","はやい","ながい","やすい"],1,"Tomorrow is early, isn't it?","早い (はやい) = Early / fast",["おそい (遅い) = late/slow","はやい (早い) = early","ながい (長い) = long","やすい (安い) = cheap"]],
+      [79,"09","白","","白い","シャツをきています。",["くろい","あかい","あおい","しろい"],3,"They are wearing a white shirt.","白い (しろい) = White",["くろい (黒い) = black","あかい (赤い) = red","あおい (青い) = blue","しろい (白い) = white"]],
+
+      // 10 Verbs (80-95)
+      [80,"10","行","まいにちがっこうへ","行きます","。",["きます","いきます","かえります","でます"],1,"I go to school every day.","行きます (いきます) = To go",["きます (来ます) = to come","いきます (行きます) = to go","かえります (帰ります) = to return","でます (出ます) = to exit/leave"]],
+      [81,"10","来","ともだちがうちへ","来ます","。",["いきます","きます","みます","います"],1,"My friend is coming to my house.","来ます (きます) = To come",["いきます (行きます) = to go","きます (来ます) = to come","みます (見ます) = to see","います = to exist (animate)"]],
+      [82,"10","食","まいあさパンを","食べます","。",["のみます","たべます","かいます","つくります"],1,"I eat bread every morning.","食べます (たべます) = To eat",["のみます (飲みます) = to drink","たべます (食べます) = to eat","かいます (買います) = to buy","つくります (作ります) = to make"]],
+      [83,"10","見","テレビを","見ます","。",["ききます","よみます","みます","かきます"],2,"I watch television.","見ます (みます) = To see / watch / look",["ききます (聞きます) = to listen","よみます (読みます) = to read","みます (見ます) = to watch/see","かきます (書きます) = to write"]],
+      [84,"10","入","へやに","入ります","。",["でます","はいります","たちます","すわります"],1,"I enter the room.","入ります (はいります) = To enter",["でます (出ます) = to exit","はいります (入ります) = to enter","たちます (立ちます) = to stand","すわります (座ります) = to sit"]],
+      [85,"10","出","八時にうちを","出ます","。",["はいります","でます","いきます","きます"],1,"I leave home at 8 o'clock.","出ます (でます) = To leave / go out / exit",["はいります (入ります) = to enter","でます (出ます) = to leave/exit","いきます (行きます) = to go","きます (来ます) = to come"]],
+      [86,"10","立","そこに","立って","ください。",["すわって","たって","まって","もって"],1,"Please stand there.","立って (たって) = Stand (te-form of 立つ)",["すわって (座って) = sit","たって (立って) = stand","まって (待って) = wait","もって (持って) = hold"]],
+      [87,"10","書","なまえを","書きます","。",["よみます","ききます","かきます","かいます"],2,"I write my name.","書きます (かきます) = To write",["よみます (読みます) = to read","ききます (聞きます) = to listen","かきます (書きます) = to write","かいます (買います) = to buy"]],
+      [88,"10","言","「おはよう」と","言いました","。",["かいました","あいました","いいました","すいました"],2,"They said 'Good morning.'","言いました (いいました) = Said (past of 言う)",["かいました (買いました) = bought","あいました (会いました) = met","いいました (言いました) = said","すいました (吸いました) = smoked/inhaled"]],
+      [89,"10","飲","おちゃを","飲みます","。",["たべます","のみます","かみます","よみます"],1,"I drink green tea.","飲みます (のみます) = To drink",["たべます (食べます) = to eat","のみます (飲みます) = to drink","かみます = to bite/chew","よみます (読みます) = to read"]],
+      [90,"10","話","日本語で","話します","。",["はなします","ききます","よみます","かきます"],0,"I speak in Japanese.","話します (はなします) = To speak / talk",["はなします (話します) = to speak","ききます (聞きます) = to listen","よみます (読みます) = to read","かきます (書きます) = to write"]],
+      [91,"10","読","しんぶんを","読みます","。",["かきます","よみます","のみます","みます"],1,"I read the newspaper.","読みます (よみます) = To read",["かきます (書きます) = to write","よみます (読みます) = to read","のみます (飲みます) = to drink","みます (見ます) = to see"]],
+      [92,"10","聞","おんがくを","聞きます","。",["みます","よみます","ききます","かきます"],2,"I listen to music.","聞きます (ききます) = To listen / hear / ask",["みます (見ます) = to watch","よみます (読みます) = to read","ききます (聞きます) = to listen","かきます (書きます) = to write"]],
+      [93,"10","買","デパートでくつを","買います","。",["あいます","かいます","いいます","すいます"],1,"I buy shoes at the department store.","買います (かいます) = To buy",["あいます (会います) = to meet","かいます (買います) = to buy","いいます (言います) = to say","すいます (吸います) = to inhale"]],
+      [94,"10","休","日よう日は","休みます","。",["はたらきます","やすみます","あそびます","ねます"],1,"I rest / take a day off on Sunday.","休みます (やすみます) = To rest / be absent",["はたらきます (働きます) = to work","やすみます (休みます) = to rest","あそびます (遊びます) = to play","ねます (寝ます) = to sleep"]],
+      [95,"10","会","えきでともだちに","会います","。",["かいます","いいます","あいます","あらいます"],2,"I meet my friend at the station.","会います (あいます) = To meet",["かいます (買います) = to buy","いいます (言います) = to say","あいます (会います) = to meet","あらいます (洗います) = to wash"]],
+
+      // 11 Key Combos (96-105)
+      [96,"11","先","","先生","はしんせつです。",["がくせい","せんせい","せんしゅう","せんげつ"],1,"The teacher is kind.","先生 (せんせい) = Teacher (先 = ahead/previous)",["がくせい (学生) = student","せんせい (先生) = teacher","せんしゅう (先週) = last week","せんげつ (先月) = last month"]],
+      [97,"11","生","わたしは","大学生","です。",["しょうがくせい","ちゅうがくせい","だいがくせい","がくせい"],2,"I am a university student.","大学生 (だいがくせい) = University student (生 = life/student)",["しょうがくせい (小学生) = elementary student","ちゅうがくせい (中学生) = middle school student","だいがくせい (大学生) = university student","がくせい (学生) = student"]],
+      [98,"11","本","","日本","はきれいな国です。",["ちゅうごく","にほん","がいこく","にほんご"],1,"Japan is a beautiful country.","日本 (にほん) = Japan (本 = book/origin)",["ちゅうごく (中国) = China","にほん (日本) = Japan","がいこく (外国) = foreign country","にほんご (日本語) = Japanese language"]],
+      [99,"11","毎","","毎日","うんどうをします。",["まいしゅう","まいつき","まいにち","まいとし"],2,"I exercise every day.","毎日 (まいにち) = Every day (毎 = every)",["まいしゅう (毎週) = every week","まいつき (毎月) = every month","まいにち (毎日) = every day","まいとし (毎年) = every year"]],
+      [100,"11","何","","何人","できましたか。",["なんじ","なんにん","なんねん","なんぷん"],1,"How many people came?","何人 (なんにん) = How many people (何 = what/how many)",["なんじ (何時) = what time","なんにん (何人) = how many people","なんねん (何年) = what year","なんぷん (何分) = how many minutes"]],
+      [101,"11","名","お","名前","はなんですか。",["なまえ","まえ","じかん","でんわ"],0,"What is your name?","名前 (なまえ) = Name (名 = name)",["なまえ (名前) = name","まえ (前) = front/before","じかん (時間) = time","でんわ (電話) = telephone"]],
+      [102,"11","語","","日本語","をべんきょうしています。",["えいご","ちゅうごくご","にほんご","かんこくご"],2,"I am studying the Japanese language.","日本語 (にほんご) = Japanese language (語 = language/word)",["えいご (英語) = English","ちゅうごくご (中国語) = Chinese","にほんご (日本語) = Japanese","かんこくご (韓国語) = Korean"]],
+      [103,"11","間","一","時間","まちました。",["じかん","にちかん","しゅうかん","ねんかん"],0,"I waited for one hour.","一時間 (いちじかん) = One hour (間 = interval/between)",["じかん (時間) = hour/time","にちかん (日間) = days duration","しゅうかん (週間) = weeks duration","ねんかん (年間) = years duration"]],
+      [104,"11","今","","今日","はあついですね。",["きのう","あした","きょう","いま"],2,"Today is hot, isn't it?","今日 (きょう) = Today (今 = now; special reading)",["きのう (昨日) = yesterday","あした (明日) = tomorrow","きょう (今日) = today","いま (今) = now"]],
+      [105,"11","電","ともだちに","電話","をかけます。",["でんしゃ","でんき","でんわ","てがみ"],2,"I make a phone call to my friend.","電話 (でんわ) = Telephone (電 = electricity)",["でんしゃ (電車) = train","でんき (電気) = electricity/light","でんわ (電話) = telephone","てがみ (手紙) = letter"]]
+    ];
+
+    const P2_RAW = [
+      // 01 Nature & Sky (1-9)
+      [1,"01","山","らいねんふじ","さん","にのぼります。",["川","山","田","木"],1,"Next year I will climb Mt. Fuji.","山 (さん / やま) = Mountain",["川 = river","山 = mountain","田 = rice field","木 = tree"]],
+      [2,"01","川","この","かわ","のみずはきれいです。",["山","三","川","水"],2,"The water of this river is clean.","川 (かわ) = River",["山 = mountain","三 = three","川 = river","水 = water"]],
+      [3,"01","雨","あしたは","あめ","がふるでしょう。",["電","雪","雲","雨"],3,"It will probably rain tomorrow.","雨 (あめ) = Rain",["電 = electricity","雪 = snow","雲 = cloud","雨 = rain"]],
+      [4,"01","花","こうえんで","はなみ","をします。",["花見","草見","木見","山見"],0,"We will do cherry-blossom viewing in the park.","花見 (はなみ) = Flower viewing",["花見 = flower viewing","草見 = (not a word)","木見 = (not a word)","山見 = (not a word)"]],
+      [5,"01","天","きょうはいい","てんき","ですね。",["電気","天気","元気","空気"],1,"The weather is nice today, isn't it?","天気 (てんき) = Weather",["電気 = electricity","天気 = weather","元気 = energetic","空気 = air"]],
+      [6,"01","空","","そら","にひこうきがとんでいます。",["天","穴","空","窓"],2,"An airplane is flying in the sky.","空 (そら) = Sky",["天 = heaven","穴 = hole","空 = sky","窓 = window"]],
+      [7,"01","気","へやの","くうき","がわるいです。",["天気","電気","空気","病気"],2,"The air in the room is bad.","空気 (くうき) = Air",["天気 = weather","電気 = electricity","空気 = air","病気 = illness"]],
+      [8,"01","日","","まいにち","かんじをべんきょうします。",["毎月","毎日","毎週","毎年"],1,"I study Kanji every day.","毎日 (まいにち) = Every day",["毎月 = every month","毎日 = every day","毎週 = every week","毎年 = every year"]],
+      [9,"01","月","","せんげつ","きょうとへいきました。",["先日","先週","先月","去年"],2,"I went to Kyoto last month.","先月 (せんげつ) = Last month",["先日 = the other day","先週 = last week","先月 = last month","去年 = last year"]],
+
+      // 02 Elements (10-14)
+      [10,"02","火","","かようび","にあいましょう。",["水曜日","火曜日","木曜日","土曜日"],1,"Let's meet on Tuesday.","火曜日 (かようび) = Tuesday",["水曜日 = Wednesday","火曜日 = Tuesday","木曜日 = Thursday","土曜日 = Saturday"]],
+      [11,"02","水","","すいようび","はとしょかんへいきます。",["火曜日","木曜日","水曜日","金曜日"],2,"On Wednesday I go to the library.","水曜日 (すいようび) = Wednesday",["火曜日 = Tuesday","木曜日 = Thursday","水曜日 = Wednesday","金曜日 = Friday"]],
+      [12,"02","木","","もくようび","にテストがあります。",["本曜日","木曜日","休曜日","林曜日"],1,"There is a test on Thursday.","木曜日 (もくようび) = Thursday",["本曜日 = invalid","木曜日 = Thursday","休曜日 = invalid","林曜日 = invalid"]],
+      [13,"02","金","","きんようび","のよるにえいがをみます。",["銀曜日","鉄曜日","銅曜日","金曜日"],3,"On Friday night I watch a movie.","金曜日 (きんようび) = Friday",["銀曜日 = invalid","鉄曜日 = invalid","銅曜日 = invalid","金曜日 = Friday"]],
+      [14,"02","土","","どようび","はがっこうがありません。",["士曜日","上曜日","土曜日","工曜日"],2,"There is no school on Saturday.","土曜日 (どようび) = Saturday",["士曜日 = samurai radical (士)","上曜日 = invalid","土曜日 = Saturday","工曜日 = invalid"]],
+
+      // 03 Numbers (15-27)
+      [15,"03","一","","ひとり","でえいがをみました。",["二人","一人","三人","大人"],1,"I watched a movie alone (one person).","一人 (ひとり) = One person",["二人 = two people","一人 = one person","三人 = three people","大人 = adult"]],
+      [16,"03","二","","ふたつ","のケーキをたべました。",["一つ","三つ","二つ","五つ"],2,"I ate two cakes.","二つ (ふたつ) = Two (things)",["一つ = 1 thing","三つ = 3 things","二つ = 2 things","五つ = 5 things"]],
+      [17,"03","三","","さんにん","のともだちがきました。",["二人","三人","四人","五人"],1,"Three friends came.","三人 (さんにん) = Three people",["二人 = 2 people","三人 = 3 people","四人 = 4 people","五人 = 5 people"]],
+      [18,"03","四","わたしは","しがつ","にうまれました。",["四月","七月","九月","十月"],0,"I was born in April.","四月 (しがつ) = April",["四月 = April","七月 = July","九月 = September","十月 = October"]],
+      [19,"03","五","","ごがつ","にりょこうをします。",["四月","六月","五月","八月"],2,"I will travel in May.","五月 (ごがつ) = May",["四月 = April","六月 = June","五月 = May","八月 = August"]],
+      [20,"03","六","りんごを","むっつ","かいました。",["五つ","六つ","七つ","八つ"],1,"I bought six apples.","六つ (むっつ) = Six (things)",["五つ = 5 things","六つ = 6 things","七つ = 7 things","八つ = 8 things"]],
+      [21,"03","七","","しちがつ","はなつやすみです。",["四月","六月","七月","九月"],2,"July is summer vacation.","七月 (しちがつ) = July",["四月 = April","六月 = June","七月 = July","九月 = September"]],
+      [22,"03","八","","はっぴゃく","えんのほんをかいました。",["六百","八百","三百","四百"],1,"I bought an 800-yen book.","八百 (はっぴゃく) = 800",["六百 = 600 (ろっぴゃく)","八百 = 800 (はっぴゃく)","三百 = 300 (さんびゃく)","四百 = 400 (よんひゃく)"]],
+      [23,"03","九","","くがつ","からあたらしいしごとをはじめます。",["九月","丸月","力月","七月"],0,"I will start a new job from September.","九月 (くがつ) = September",["九月 = September","丸月 = 丸 (circle)","力月 = 力 (power)","七月 = July"]],
+      [24,"03","十","","じゅうがつ","はすずしいです。",["七月","土月","十月","千月"],2,"October is cool.","十月 (じゅうがつ) = October",["七月 = July","土月 = 土 (earth)","十月 = October","千月 = 千 (thousand)"]],
+      [25,"03","百","このノートは","ひゃくえん","です。",["白円","百円","千円","万円"],1,"This notebook is 100 yen.","百円 (ひゃくえん) = 100 yen",["白円 = 白 (white)","百円 = 100 yen","千円 = 1,000 yen","万円 = 10,000 yen"]],
+      [26,"03","千","","さんぜん","えんをもっています。",["三十","三百","三千","三万"],2,"I have 3,000 yen.","三千 (さんぜん) = 3,000",["三十 = 30","三百 = 300","三千 = 3,000","三万 = 30,000"]],
+      [27,"03","万","このパソコンは十","まんえん","です。",["方円","万円","千円","百円"],1,"This laptop is 100,000 yen.","万円 (まんえん) = 10,000 yen unit",["方円 = 方 (direction)","万円 = 10,000 yen","千円 = 1,000 yen","百円 = 100 yen"]],
+
+      // 04 Units & Time (28-34)
+      [28,"04","円","これは五百","えん","です。",["内","円","肉","月"],1,"This is 500 yen.","円 (えん) = Yen",["内 = inside","円 = yen","肉 = meat","月 = moon/month"]],
+      [29,"04","年","","ことし","日本へきました。",["去年","来年","今年","毎年"],2,"I came to Japan this year.","今年 (ことし) = This year",["去年 = last year","来年 = next year","今年 = this year","毎年 = every year"]],
+      [30,"04","半","ケーキを","はんぶん","たべました。",["本分","平分","半分","八分"],2,"I ate half of the cake.","半分 (はんぶん) = Half",["本分 = duty","平分 = equal division","半分 = half","八分 = 8 minutes/parts"]],
+      [31,"04","分","","なんぷん","かかりますか。",["何時","何分","何半","何週"],1,"How many minutes does it take?","何分 (なんぷん) = How many minutes",["何時 = what time","何分 = how many minutes","何半 = invalid","何週 = how many weeks"]],
+      [32,"04","時","いま","さんじはん","です。",["三時半","三分半","三年半","三日半"],0,"It is 3:30 now.","三時半 (さんじはん) = 3:30",["三時半 = 3:30","三分半 = 3.5 minutes","三年半 = 3.5 years","三日半 = 3.5 days"]],
+      [33,"04","週","","らいしゅう","またあいましょう。",["先週","今週","来週","毎週"],2,"Let's meet again next week.","来週 (らいしゅう) = Next week",["先週 = last week","今週 = this week","来週 = next week","毎週 = every week"]],
+      [34,"04","午","","ごご","二時にかいぎがあります。",["午前","午後","牛後","年後"],1,"There is a meeting at 2:00 PM.","午後 (ごご) = PM / afternoon",["午前 = AM / morning","午後 = PM / afternoon","牛後 = 牛 (cow)","年後 = years later"]],
+
+      // 05 People & Body (35-46)
+      [35,"05","人","","にほんじん","のともだちがいます。",["日本入","日本人","日本八","日本大"],1,"I have a Japanese friend.","日本人 (にほんじん) = Japanese person",["日本入 = 入 (enter)","日本人 = Japanese person","日本八 = 八 (eight)","日本大 = 大 (big)"]],
+      [36,"05","子","","おんなのこ","がうたっています。",["女の子","男の子","女子","子ども"],0,"A girl is singing.","女の子 (おんなのこ) = Girl",["女の子 = girl","男の子 = boy","女子 = girl/female (じょし)","子ども = child"]],
+      [37,"05","女","","おんなのひと","がほんをよんでいます。",["男の人","女の人","女の子","女子"],1,"A woman is reading a book.","女の人 (おんなのひと) = Woman",["男の人 = man","女の人 = woman","女の子 = girl","女子 = female"]],
+      [38,"05","男","","おとこのひと","がはしっています。",["女の人","男の人","男の子","男子"],1,"A man is running.","男の人 (おとこのひと) = Man",["女の人 = woman","男の人 = man","男の子 = boy","男子 = male/boy (だんし)"]],
+      [39,"05","父","","ちち","はまいにちはたらきます。",["母","兄","父","交"],2,"My father works every day.","父 (ちち) = Father",["母 = mother","兄 = older brother","父 = father","交 = mix/exchange"]],
+      [40,"05","母","","はは","にかあねとでんわをします。",["父","毎","海","母"],3,"I call my mother and older sister.","母 (はは) = Mother",["父 = father","毎 = every","海 = sea","母 = mother"]],
+      [41,"05","友","","ともだち","とべんきょうします。",["有だち","友だち","左だち","右だち"],1,"I study with my friend.","友だち (ともだち) = Friend",["有だち = 有 (exist)","友だち = friend","左だち = 左 (left)","右だち = 右 (right)"]],
+      [42,"05","目","","め","がつかれました。",["日","自","目","耳"],2,"My eyes got tired.","目 (め) = Eye",["日 = sun/day","自 = self","目 = eye","耳 = ear"]],
+      [43,"05","口","","でぐち","はあちらです。",["入口","出口","北口","南口"],1,"The exit is over there.","出口 (でぐち) = Exit",["入口 = entrance","出口 = exit","北口 = north exit","南口 = south exit"]],
+      [44,"05","耳","うさぎは","みみ","がながいです。",["目","口","耳","手"],2,"Rabbits have long ears.","耳 (みみ) = Ear",["目 = eye","口 = mouth","耳 = ear","手 = hand"]],
+      [45,"05","手","","て","ににもつをもっています。",["毛","手","足","目"],1,"I am holding luggage in my hand.","手 (て) = Hand",["毛 = hair/fur","手 = hand","足 = foot/leg","目 = eye"]],
+      [46,"05","足","","あし","がはやいですね。",["手","走","足","起"],2,"You run fast! (Lit: legs are fast)","足 (あし) = Foot / leg",["手 = hand","走 = run","足 = foot/leg","起 = wake up"]],
+
+      // 06 Direction & Position (47-58)
+      [47,"06","上","","じょうず","にえをかきますね。",["下手","上手","右手","左手"],1,"You draw pictures skillfully!","上手 (じょうず) = Skillful / good at",["下手 = unskillful","上手 = skillful","右手 = right hand","左手 = left hand"]],
+      [48,"06","下","わたしはうたが","へた","です。",["上手","下手","苦手","得意"],1,"I am bad at singing.","下手 (へた) = Unskillful / poor at",["上手 = skillful","下手 = unskillful","苦手 = weak point (にがて)","得意 = strong point (とくい)"]],
+      [49,"06","中","","ごぜんちゅう","はうちにかえります。",["午前内","午前中","午前間","午前半"],1,"I will return home during the morning.","午前中 (ごぜんちゅう) = During the morning",["午前内 = invalid","午前中 = during morning","午前間 = invalid","午前半 = invalid"]],
+      [50,"06","前","","なまえ","をかいてください。",["名後","名前","名上","名下"],1,"Please write your name.","名前 (なまえ) = Name",["名後 = invalid","名前 = name","名上 = invalid","名下 = invalid"]],
+      [51,"06","後","","ぜんご","をよくみてください。",["上下","左右","前後","内外"],2,"Please look carefully in front and behind.","前後 (ぜんご) = Front and back / before and after",["上下 = up and down","左右 = left and right","前後 = front and back","内外 = inside and outside"]],
+      [52,"06","外","","がいこく","の料理をたべました。",["中国","外国","韓国","米国"],1,"I ate foreign food.","外国 (がいこく) = Foreign country",["中国 = China","外国 = foreign country","韓国 = South Korea","米国 = USA"]],
+      [53,"06","左","","さゆう","をかくにんしてください。",["上下","前後","左右","東西"],2,"Please check left and right.","左右 (さゆう) = Left and right",["上下 = up and down","前後 = front and back","左右 = left and right","東西 = east and west"]],
+      [54,"06","右","","みぎ","にまがるとえきがあります。",["左","石","右","古"],2,"If you turn right, there is a station.","右 (みぎ) = Right",["左 = left","石 = stone","右 = right","古 = old"]],
+      [55,"06","東","","ひがし","からたいようがのぼります。",["西","南","北","東"],3,"The sun rises from the east.","東 (ひがし) = East",["西 = west","南 = south","北 = north","東 = east"]],
+      [56,"06","西","","にし","のそらがきれいです。",["東","西","四","酒"],1,"The western sky is beautiful.","西 (にし) = West",["東 = east","西 = west","四 = four","酒 = alcohol/sake"]],
+      [57,"06","南","","みなみ","のしまへいきました。",["北","東","南","西"],2,"I went to a southern island.","南 (みなみ) = South",["北 = north","東 = east","南 = south","西 = west"]],
+      [58,"06","北","","きた","のほうはさむいです。",["比","北","南","東"],1,"It is cold toward the north.","北 (きた) = North",["比 = compare","北 = north","南 = south","東 = east"]],
+
+      // 07 Places (59-65)
+      [59,"07","学","","だいがく","でけいざいをべんきょうします。",["小学","中学","大学","高校"],2,"I study economics at university.","大学 (だいがく) = University",["小学 = elementary","中学 = middle school","大学 = university","高校 = high school"]],
+      [60,"07","校","","しょうがっこう","のせんせいです。",["小学校","中学校","高等学校","大学校"],0,"They are an elementary school teacher.","小学校 (しょうがっこう) = Elementary school",["小学校 = elementary school","中学校 = middle school","高等学校 = senior high school","大学校 = academy/college"]],
+      [61,"07","国","","ちゅうごく","へりょこうにいきました。",["外国","韓国","中国","米国"],2,"I went on a trip to China.","中国 (ちゅうごく) = China",["外国 = foreign country","韓国 = South Korea","中国 = China","米国 = USA"]],
+      [62,"07","社","","しゃちょう","はかいぎしつにいます。",["社員","社長","会社","社会"],1,"The company president is in the meeting room.","社長 (しゃちょう) = Company president",["社員 = company employee","社長 = company president","会社 = company","社会 = society"]],
+      [63,"07","店","","てんいん","さんにききましょう。",["駅員","店員","社員","銀行員"],1,"Let's ask the shop clerk.","店員 (てんいん) = Shop clerk / store staff",["駅員 = station staff","店員 = shop clerk","社員 = company employee","銀行員 = bank clerk"]],
+      [64,"07","駅","","えきまえ","でランチをたべます。",["店前","駅前","校前","社前"],1,"I eat lunch in front of the station.","駅前 (えきまえ) = In front of the station",["店前 = in front of shop","駅前 = in front of station","校前 = invalid","社前 = invalid"]],
+      [65,"07","道","","みち","にまよいました。",["通","週","道","遠"],2,"I lost my way (got lost on the road).","道 (みち) = Road / way",["通 = pass through","週 = week","道 = road/way","遠 = far"]],
+
+      // 08 Animals & Transport (66-68)
+      [66,"08","牛","","ぎゅうにゅう","をのみます。",["午乳","牛乳","肉乳","水乳"],1,"I drink cow's milk.","牛乳 (ぎゅうにゅう) = Milk",["午乳 = 午 (noon)","牛乳 = cow's milk","肉乳 = 肉 (meat)","水乳 = 水 (water)"]],
+      [67,"08","魚","","さかな","がすきです。",["鳥","肉","魚","虫"],2,"I like fish.","魚 (さかな) = Fish",["鳥 = bird","肉 = meat","魚 = fish","虫 = insect"]],
+      [68,"08","車","","くるま","をうんてんします。",["東","車","軍","連"],1,"I drive a car.","車 (くるま) = Car",["東 = east","車 = car","軍 = army","連 = link/take along"]],
+
+      // 09 Adjectives (69-79)
+      [69,"09","大","","だいがく","のともだちとあそびます。",["太学","犬学","大学","小学"],2,"I hang out with my university friends.","大学 (だいがく) = University (大 = big/great)",["太学 = 太 (thick)","犬学 = 犬 (dog)","大学 = university","小学 = elementary"]],
+      [70,"09","小","","しょうがくせい","がげんきにあいさつします。",["少学生","小学生","中学生","大学生"],1,"Elementary school students greet energetically.","小学生 (しょうがくせい) = Elementary school student",["少学生 = 少 (few)","小学生 = elementary student","中学生 = middle school student","大学生 = university student"]],
+      [71,"09","高","","こうこう","のときテニスをしていました。",["高校","交校","広校","好校"],0,"I played tennis when I was in high school.","高校 (こうこう) = High school (高 = high)",["高校 = high school","交校 = 交 (mix)","広校 = 広 (wide)","好校 = 好 (like)"]],
+      [72,"09","安","このくつは","やすい","ですね。",["高い","安い","低い","多い"],1,"These shoes are cheap, aren't they?","安い (やすい) = Cheap",["高い = expensive","安い = cheap","低い = low","多い = many"]],
+      [73,"09","新","まいあさ","しんぶん","をよみます。",["親聞","新聞","新問","親問"],1,"I read the newspaper every morning.","新聞 (しんぶん) = Newspaper (新 = new)",["親聞 = 親 (parent)","新聞 = newspaper","新問 = 問 (question)","親問 = invalid"]],
+      [74,"09","古","","ふるい","おてらをみました。",["右い","石い","古い","舌い"],2,"I saw an old temple.","古い (ふるい) = Old",["右い = 右 (right)","石い = 石 (stone)","古い = old","舌い = 舌 (tongue)"]],
+      [75,"09","長","このペンは","ながい","です。",["高い","長い","広い","強い"],1,"This pen is long.","長い (ながい) = Long",["高い = tall/expensive","長い = long","広い = spacious/wide","強い = strong"]],
+      [76,"09","多","しゅくだいが","おおい","です。",["夕い","多い","名い","外い"],1,"There is a lot of homework.","多い (おおい) = Many / much",["夕い = 夕 (evening)","多い = many","名い = 名 (name)","外い = 外 (outside)"]],
+      [77,"09","少","","すくない","おかねでりょこうします。",["小ない","少ない","少し","小さい"],1,"I travel with little money.","少ない (すくない) = Few / little",["小ない = 小 (small)","少ない = few/little","少し = a little (adverb)","小さい = small"]],
+      [78,"09","早","","はやく","おきてください。",["草く","早く","卓く","朝く"],1,"Please wake up early.","早く (はやく) = Early (adverbial form of 早い)",["草く = 草 (grass)","早く = early","卓く = 卓 (table)","朝く = 朝 (morning)"]],
+      [79,"09","白","","しろい","くもがうかんでいます。",["百い","自い","白い","目い"],2,"White clouds are floating.","白い (しろい) = White",["百い = 百 (hundred)","自い = 自 (self)","白い = white","目い = 目 (eye)"]],
+
+      // 10 Verbs (80-95)
+      [80,"10","行","らいねん日本へ","いきます","。",["来ます","行きます","帰ります","走ります"],1,"Next year I will go to Japan.","行きます (いきます) = To go",["きます (来ます) = to come","いきます (行きます) = to go","かえります (帰ります) = to return","はしります (走ります) = to run"]],
+      [81,"10","来","らいしゅうともだちが","きます","。",["行きます","来ます","見ます","買います"],1,"Next week my friend is coming.","来ます (きます) = To come",["いきます (行きます) = to go","きます (来ます) = to come","みます (見ます) = to see","かいます (買います) = to buy"]],
+      [82,"10","食","ひるごはんを","たべます","。",["飲みます","食べます","買います","作ります"],1,"I eat lunch.","食べます (たべます) = To eat",["のみます (飲みます) = to drink","たべます (食べます) = to eat","かいます (買います) = to buy","つくります (作ります) = to make"]],
+      [83,"10","見","えいがを","みに","いきます。",["貝に","目に","見に","聞きに"],2,"I am going to see a movie.","見に (みに) = To see (purpose form of 見る)",["貝に = 貝 (shellfish)","目に = 目 (eye)","見に = to see","聞きに = to listen"]],
+      [84,"10","入","おふろに","はいります","。",["人ります","八ります","入ります","出ます"],2,"I take a bath (enter the bath).","入ります (はいります) = To enter",["人ります = 人 (person)","八ります = 八 (eight)","入ります = to enter","出ます = to exit"]],
+      [85,"10","出","へやを","でます","。",["山ます","出ます","入ります","立ちます"],1,"I leave the room.","出ます (でます) = To exit / leave",["山ます = 山 (mountain)","出ます = to exit/leave","入ります = to enter","立ちます = to stand"]],
+      [86,"10","立","いすから","たちます","。",["泣ちます","立ちます","待ちます","持ちます"],1,"I stand up from the chair.","立ちます (たちます) = To stand",["泣ちます = 泣 (cry)","立ちます = to stand","待ちます = to wait","持ちます = to hold"]],
+      [87,"10","書","てがみを","かきます","。",["読みます","書きます","聞きます","買います"],1,"I write a letter.","書きます (かきます) = To write",["よみます (読みます) = to read","かきます (書きます) = to write","ききます (聞きます) = to listen","かいます (買います) = to buy"]],
+      [88,"10","言","もういちど","いって","ください。",["書いて","聞いて","言って","会って"],2,"Please say it one more time.","言って (いって) = Say (te-form of 言う)",["書いて = write","聞いて = listen","言って = say","会って = meet"]],
+      [89,"10","飲","コーヒーを","のみます","。",["食べます","飲みます","読みます","休みます"],1,"I drink coffee.","飲みます (のみます) = To drink",["たべます (食べます) = to eat","のみます (飲みます) = to drink","よみます (読みます) = to read","やすみます (休みます) = to rest"]],
+      [90,"10","話","せんせいと","はなします","。",["話します","語ります","言います","聞きます"],0,"I talk with the teacher.","話します (はなします) = To speak / talk",["はなします (話します) = to speak/talk","語ります = to narrate (かたります)","言います = to say","聞きます = to listen"]],
+      [91,"10","読","ほんを","よむ","のがすきです。",["書む","読む","飲む","休む"],1,"I like reading books.","読む (よむ) = To read",["書む = 書 (write)","読む = to read","飲む = to drink","休む = to rest"]],
+      [92,"10","聞","ラジオを","ききます","。",["問きます","開きます","聞きます","閉きます"],2,"I listen to the radio.","聞きます (ききます) = To listen / hear",["問きます = 問 (question)","開きます = to open (あきます)","聞きます = to listen","閉きます = 閉 (close)"]],
+      [93,"10","買","スーパーでやさいを","かいます","。",["売います","買います","会います","言います"],1,"I buy vegetables at the supermarket.","買います (かいます) = To buy",["売います = 売 (sell)","買います = to buy","会います = to meet","言います = to say"]],
+      [94,"10","休","きょうはがっこうが","やすみ","です。",["体み","本み","休み","木み"],2,"Today there is no school (holiday/rest).","休み (やすみ) = Holiday / rest / break",["体み = 体 (body)","本み = 本 (book)","休み = holiday/rest","木み = 木 (tree)"]],
+      [95,"10","会","あしたともだちに","あいます","。",["合います","会います","買います","言います"],1,"Tomorrow I will meet my friend.","会います (あいます) = To meet",["合います = to match/fit","会います = to meet","買います = to buy","言います = to say"]],
+
+      // 11 Key Combos (96-105)
+      [96,"11","先","","せんしゅう","えいがをみました。",["来週","今週","先週","毎週"],2,"Last week I watched a movie.","先週 (せんしゅう) = Last week",["来週 = next week","今週 = this week","先週 = last week","毎週 = every week"]],
+      [97,"11","生","","たんじょうび","おめでとうございます。",["誕先日","誕生日","誕生活","誕星日"],1,"Happy birthday!","誕生日 (たんじょうび) = Birthday",["誕先日 = 先 (previous)","誕生日 = birthday","誕生活 = 活 (active)","誕星日 = 星 (star)"]],
+      [98,"11","本","","ほん","を三さつよみました。",["木","体","本","休"],2,"I read three books.","本 (ほん) = Book",["木 = tree","体 = body","本 = book","休 = rest"]],
+      [99,"11","毎","","まいとし","ふじさんにのぼります。",["毎日","毎月","毎週","毎年"],3,"Every year I climb Mt. Fuji.","毎年 (まいとし) = Every year",["毎日 = every day","毎月 = every month","毎週 = every week","毎年 = every year"]],
+      [100,"11","何","","なんじ","におきますか。",["何時","何分","何日","何人"],0,"What time do you wake up?","何時 (なんじ) = What time",["何時 = what time","何分 = how many minutes","何日 = what day","何人 = how many people"]],
+      [101,"11","名","","ゆうめい","なレストランです。",["有名","友名","右名","左名"],0,"It is a famous restaurant.","有名 (ゆうめい) = Famous",["有名 = famous","友名 = 友 (friend)","右名 = 右 (right)","左名 = 左 (left)"]],
+      [102,"11","語","","えいご","がはなせます。",["英語","電話","言語","単語"],0,"I can speak English.","英語 (えいご) = English language",["英語 = English","電話 = telephone","言語 = language","単語 = vocabulary word"]],
+      [103,"11","間","えきとぎんこうの","あいだ","にカフェがあります。",["門","問","間","聞"],2,"There is a cafe between the station and the bank.","間 (あいだ) = Between / gap",["門 = gate","問 = question","間 = between","聞 = hear/ask"]],
+      [104,"11","今","","こんげつ","はいそがしいです。",["先月","来月","今月","毎月"],2,"This month is busy.","今月 (こんげつ) = This month",["先月 = last month","来月 = next month","今月 = this month","毎月 = every month"]],
+      [105,"11","電","","でんしゃ","でとうきょうへいきます。",["電車","電話","電気","天気"],0,"I go to Tokyo by train.","電車 (でんしゃ) = Train",["電車 = train","電話 = telephone","電気 = electricity","天気 = weather"]]
+    ];
+
+    function hydrateQuestions(rawList) {
+      return rawList.map(item => ({
+        id: item[0],
+        theme: item[1],
+        kanji: item[2],
+        pre: item[3],
+        target: item[4],
+        post: item[5],
+        options: item[6],
+        ansIdx: item[7],
+        enSentence: item[8],
+        targetInfo: item[9],
+        optMeanings: item[10]
+      }));
+    }
+
+    const DATA = {
+      1: hydrateQuestions(P1_RAW),
+      2: hydrateQuestions(P2_RAW)
+    };
+
+    // ==================== APPLICATION STATE ====================
+    let state = {
+      pattern: 1,
+      selectedTheme: "all",
+      activeQuestions: [],
+      currentIndex: 0,
+      progress: {},
+      isDark: false
+    };
+
+    let toastTimeout = null;
+
+    // ==================== LIGHT / DARK THEME TOGGLE ====================
+    function initTheme() {
+      const saved = localStorage.getItem('n5_kanji_theme');
+      if (saved === 'dark') {
+        setDarkTheme(true);
+      } else {
+        setDarkTheme(false);
+      }
+    }
+
+    function toggleColorTheme() {
+      setDarkTheme(!state.isDark);
+    }
+
+    function setDarkTheme(enableDark) {
+      state.isDark = enableDark;
+      const htmlEl = document.documentElement;
+      const iconEl = document.getElementById('theme-icon');
+      const labelEl = document.getElementById('theme-label');
+
+      if (enableDark) {
+        htmlEl.classList.add('dark');
+        iconEl.className = 'fa-solid fa-sun text-amber-300';
+        labelEl.textContent = 'Light';
+        localStorage.setItem('n5_kanji_theme', 'dark');
+      } else {
+        htmlEl.classList.remove('dark');
+        iconEl.className = 'fa-solid fa-moon text-indigoJp-700';
+        labelEl.textContent = 'Dark';
+        localStorage.setItem('n5_kanji_theme', 'light');
+      }
+    }
+
+    // ==================== NAVIGATION & INITIALIZATION ====================
+    function goHome() {
+      document.getElementById('home-view').classList.remove('hidden');
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('quiz-header-stats').classList.add('hidden');
+      document.getElementById('quiz-header-stats').classList.remove('flex');
+      document.getElementById('quiz-progress-track').classList.add('hidden');
+      document.getElementById('home-header-badge').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startQuiz(patternNum) {
+      state.pattern = patternNum;
+      state.selectedTheme = document.getElementById('theme-select').value;
+      const shouldShuffle = document.getElementById('shuffle-toggle').checked;
+
+      let pool = [...DATA[patternNum]];
+      if (state.selectedTheme !== "all") {
+        pool = pool.filter(q => q.theme === state.selectedTheme);
+      }
+
+      if (shouldShuffle) {
+        pool = shuffleArray(pool);
+      }
+
+      state.activeQuestions = pool;
+      state.currentIndex = 0;
+      state.progress = {};
+
+      pool.forEach(q => {
+        state.progress[q.id] = {
+          solved: false,
+          firstTry: true,
+          wrongGuesses: new Set()
+        };
+      });
+
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.remove('hidden');
+      document.getElementById('quiz-header-stats').classList.remove('hidden');
+      document.getElementById('quiz-header-stats').classList.add('flex');
+      document.getElementById('quiz-progress-track').classList.remove('hidden');
+      document.getElementById('home-header-badge').classList.add('hidden');
+
+      updateToolbarTitles();
+      updateScoreHeader();
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchPattern() {
+      const nextPattern = state.pattern === 1 ? 2 : 1;
+      startQuiz(nextPattern);
+    }
+
+    function resetCurrentQuiz() {
+      closeResultsModal();
+      startQuiz(state.pattern);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateToolbarTitles() {
+      const pTitle = state.pattern === 1
+        ? "Pattern 1: Kanji → Reading (Hiragana)"
+        : "Pattern 2: Reading (Hiragana) → Kanji";
+      const tSub = state.selectedTheme === "all"
+        ? `All 11 Themes (${state.activeQuestions.length} Questions)`
+        : `${THEMES[state.selectedTheme]}`;
+
+      document.getElementById('active-pattern-title').textContent = pTitle;
+      document.getElementById('active-theme-subtitle').textContent = tSub;
+    }
+
+    // ==================== FEEDBACK TOAST ====================
+    function showToast(type, message) {
+      const toast = document.getElementById('feedback-toast');
+      const inner = document.getElementById('feedback-toast-inner');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+
+      if (type === 'success') {
+        inner.className = "px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-emerald-400 bg-emerald-600/95 text-white flex items-center justify-center gap-2.5 text-sm sm:text-base font-extrabold backdrop-blur-md animate-pop";
+        inner.innerHTML = `<span class="text-xl">🎉</span><span>${message}</span>`;
+      } else {
+        inner.className = "px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-rose-400 bg-rose-600/95 text-white flex items-center justify-center gap-2.5 text-sm sm:text-base font-extrabold backdrop-blur-md animate-pop";
+        inner.innerHTML = `<span class="text-xl">💪</span><span>${message}</span>`;
+      }
+
+      toast.classList.remove('hidden');
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2100);
+    }
+
+    // ==================== SINGLE QUESTION INTERACTION ====================
+    function handleOptionClick(optIndex, btnEl) {
+      const q = state.activeQuestions[state.currentIndex];
+      const prog = state.progress[q.id];
+
+      if (!q || prog.solved) return;
+
+      if (optIndex === q.ansIdx) {
+        prog.solved = true;
+        showToast('success', 'せいかい！すごい！ (Success!)');
+        updateScoreHeader();
+        renderCurrentQuestion();
+      } else {
+        prog.firstTry = false;
+        prog.wrongGuesses.add(optIndex);
+
+        showToast('error', 'もういちど！ Try again broo!');
+        if (btnEl) {
+          btnEl.classList.remove('animate-shake');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('animate-shake');
+        }
+        renderCurrentQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.activeQuestions.length - 1) {
+        state.currentIndex++;
+        updateScoreHeader();
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        openResultsModal();
+      }
+    }
+
+    // ==================== SCORE & RENDERING ====================
+    function updateScoreHeader() {
+      const total = state.activeQuestions.length;
+      let solvedCount = 0;
+      let firstTryScore = 0;
+
+      state.activeQuestions.forEach(q => {
+        const p = state.progress[q.id];
+        if (p.solved) {
+          solvedCount++;
+          if (p.firstTry) firstTryScore++;
+        }
+      });
+
+      document.getElementById('header-solved-count').textContent = `${state.currentIndex + 1} / ${total}`;
+      document.getElementById('header-score-count').textContent = `${firstTryScore}`;
+
+      const pct = total > 0 ? Math.round((solvedCount / total) * 100) : 0;
+      document.getElementById('quiz-progress-fill').style.width = `${pct}%`;
+    }
+
+    function renderCurrentQuestion() {
+      const card = document.getElementById('single-question-card');
+      const letters = ['A', 'B', 'C', 'D'];
+      const q = state.activeQuestions[state.currentIndex];
+      const prog = state.progress[q.id];
+      const isSolved = prog.solved;
+      const isLast = state.currentIndex === state.activeQuestions.length - 1;
+
+      const optionsHtml = q.options.map((optText, optIdx) => {
+        const isCorrectOpt = optIdx === q.ansIdx;
+        const isWrongGuessed = prog.wrongGuesses.has(optIdx);
+
+        let btnClass = "border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-sumi-900 hover:bg-indigoJp-50 dark:hover:bg-sumi-800 hover:border-indigoJp-400 dark:hover:border-amber-400/70 text-slate-800 dark:text-stone-100";
+        let iconHtml = `<span class="w-8 h-8 rounded-xl bg-white dark:bg-sumi-800 border border-stone-200 dark:border-stone-700 flex items-center justify-center text-xs font-extrabold text-slate-500 dark:text-stone-400 shrink-0">${letters[optIdx]}</span>`;
+
+        if (isSolved) {
+          if (isCorrectOpt) {
+            btnClass = "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-950 dark:text-emerald-200 ring-2 ring-emerald-500/25";
+            iconHtml = `<span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs font-extrabold shrink-0"><i class="fa-solid fa-check"></i></span>`;
+          } else if (isWrongGuessed) {
+            btnClass = "border-rose-200 dark:border-rose-500/30 bg-rose-50/50 dark:bg-rose-500/10 text-rose-400 dark:text-rose-300/70 opacity-75";
+            iconHtml = `<span class="w-8 h-8 rounded-xl bg-rose-100 dark:bg-rose-500/20 text-rose-500 dark:text-rose-300 flex items-center justify-center text-xs font-extrabold shrink-0"><i class="fa-solid fa-xmark"></i></span>`;
+          } else {
+            btnClass = "border-stone-200 dark:border-stone-800 bg-stone-50/40 dark:bg-sumi-900/50 text-slate-400 dark:text-stone-500 opacity-65";
+          }
+        } else if (isWrongGuessed) {
+          btnClass = "border-rose-400 dark:border-rose-500 bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-200";
+          iconHtml = `<span class="w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center text-xs font-extrabold shrink-0"><i class="fa-solid fa-xmark"></i></span>`;
+        }
+
+        return `
+          <button
+            type="button"
+            ${isSolved ? 'disabled' : ''}
+            onclick="handleOptionClick(${optIdx}, this)"
+            class="p-3.5 sm:p-4 rounded-2xl border-2 text-left transition-all flex items-center gap-3 min-h-[56px] ${btnClass} ${!isSolved ? 'active:scale-[0.98] cursor-pointer' : 'cursor-default'}"
+          >
+            ${iconHtml}
+            <span class="jp-text text-lg sm:text-xl font-bold tracking-wide">${optText}</span>
+          </button>
+        `;
+      }).join('');
+
+      const explanationHtml = isSolved ? `
+        <div class="mt-5 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-50 via-teal-50/60 to-white dark:from-emerald-950/40 dark:via-sumi-900 dark:to-sumi-900 border border-emerald-200 dark:border-emerald-500/30 space-y-3.5 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/70 dark:border-emerald-500/20 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-extrabold jp-text">せいかい！</span>
+              <span class="font-extrabold text-emerald-900 dark:text-emerald-300 text-sm sm:text-base jp-text">${q.targetInfo}</span>
+            </div>
+            <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">${THEMES[q.theme]}</span>
+          </div>
+
+          <div class="text-sm text-slate-700 dark:text-stone-200 bg-white/70 dark:bg-sumi-850 px-3.5 py-2.5 rounded-xl border border-emerald-100 dark:border-stone-800">
+            <span class="font-bold text-slate-900 dark:text-white">Sentence Meaning:</span> “${q.enSentence}”
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-stone-400">All 4 Options Explained:</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${q.optMeanings.map((meaning, mIdx) => `
+                <div class="px-3 py-2 rounded-xl text-xs font-medium jp-text flex items-center gap-2 ${mIdx === q.ansIdx ? 'bg-emerald-100/90 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-200 font-bold border border-emerald-300 dark:border-emerald-500/40' : 'bg-white/80 dark:bg-sumi-850 text-slate-600 dark:text-stone-300 border border-stone-200/80 dark:border-stone-800'}">
+                  <span class="font-sans font-extrabold ${mIdx === q.ansIdx ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400 dark:text-stone-500'}">${letters[mIdx]})</span>
+                  <span>${meaning}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+            <button
+              type="button"
+              onclick="openResultsModal()"
+              class="px-4 py-3 rounded-xl bg-stone-200/80 hover:bg-stone-300/80 dark:bg-sumi-800 dark:hover:bg-sumi-700 text-slate-700 dark:text-stone-200 text-xs sm:text-sm font-bold transition"
+            >
+              Finish &amp; View Score
+            </button>
+            <button
+              type="button"
+              onclick="nextQuestion()"
+              class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm sm:text-base font-extrabold shadow-md transition flex items-center justify-center gap-2 active:scale-95"
+            >
+              <span>${isLast ? 'Finish & See Score 🏆' : 'Next Question'}</span>
+              ${isLast ? '' : '<i class="fa-solid fa-arrow-right"></i>'}
+            </button>
+          </div>
+        </div>
+      ` : '';
+
+      card.innerHTML = `
+        <!-- Question Header Meta -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100 dark:border-stone-800">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-xl bg-indigoJp-800 dark:bg-amber-500 text-white dark:text-stone-950 text-xs font-extrabold">
+              Question ${state.currentIndex + 1} of ${state.activeQuestions.length}
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-sumi-900 text-slate-600 dark:text-stone-300 text-xs font-bold">
+              Kanji #${q.id}: <span class="jp-text font-extrabold text-indigoJp-800 dark:text-amber-300">${q.kanji}</span>
+            </span>
+          </div>
+          <span class="text-xs font-semibold text-slate-400 dark:text-stone-400">${THEMES[q.theme]}</span>
+        </div>
+
+        <!-- Sentence Display Box -->
+        <div class="p-5 sm:p-6 rounded-2xl bg-stone-50/90 dark:bg-sumi-900 border border-stone-200/80 dark:border-stone-800">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-stone-400 mb-2">
+            ${state.pattern === 1 ? 'Choose the correct Hiragana reading for the underlined word:' : 'Choose the correct Kanji for the underlined word:'}
+          </div>
+          <p class="jp-text text-2xl sm:text-3xl font-bold text-slate-900 dark:text-stone-50 leading-relaxed tracking-wide">
+            ${q.pre}<span class="target-underline">${q.target}</span>${q.post}
+          </p>
+        </div>
+
+        <!-- 4 Options Grid (1 col on mobile, 2 cols on tablet/desktop) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${optionsHtml}
+        </div>
+
+        <!-- Post-Answer Breakdown & Next Question Button -->
+        ${explanationHtml}
+      `;
+    }
+
+    // ==================== RESULTS MODAL ====================
+    function openResultsModal() {
+      const total = state.activeQuestions.length;
+      let solvedCount = 0;
+      let firstTryScore = 0;
+
+      state.activeQuestions.forEach(q => {
+        const p = state.progress[q.id];
+        if (p.solved) {
+          solvedCount++;
+          if (p.firstTry) firstTryScore++;
+        }
+      });
+
+      const accuracy = solvedCount > 0 ? Math.round((firstTryScore / solvedCount) * 100) : 0;
+
+      document.getElementById('modal-solved').textContent = `${solvedCount}/${total}`;
+      document.getElementById('modal-first-try').textContent = `${firstTryScore}`;
+      document.getElementById('modal-accuracy').textContent = `${accuracy}%`;
+
+      let rank = "がんばろう！ (Keep Going!)";
+      let feedback = `You solved ${solvedCount} out of ${total} questions. Keep advancing with Next Question to unlock your N5 Master rank!`;
+
+      if (solvedCount === total && accuracy >= 90) {
+        rank = "漢字マスター！ (N5 Kanji Master 🏆)";
+        feedback = `Incredible work broo! You completed all ${total} questions with ${accuracy}% first-try accuracy. You are ready to crush JLPT N5!`;
+      } else if (solvedCount === total) {
+        rank = "合格レベル！ (JLPT N5 Pass Level 🎉)";
+        feedback = `Awesome job! You solved all ${total} questions in this set. Switch patterns or practice again to lock every Kanji into memory.`;
+      } else if (solvedCount > 0) {
+        rank = "いいちょうし！ (Great Progress! 🔥)";
+        feedback = `You've solved ${solvedCount} of ${total} questions with ${accuracy}% first-try accuracy. Keep going!`;
+      }
+
+      document.getElementById('modal-rank-title').textContent = rank;
+      document.getElementById('modal-feedback-text').textContent = feedback;
+
+      const modal = document.getElementById('results-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResultsModal() {
+      const modal = document.getElementById('results-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Initialize saved theme on load
+    initTheme();
+  </script>
+</body>
+</html>
